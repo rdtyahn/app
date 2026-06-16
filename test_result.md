@@ -101,3 +101,139 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Build a B2B trading & supply company website (Apex Trading & Supply) inspired by truemfg.com. Public site with Home, About, Products (4 categories: food-ingredient, kitchen-supply, construction, trading-wholesale), Product Detail with Request-a-Quote form, and Contact form. Secure JWT admin CMS with full product CRUD, image upload, categories, stock status, specs, plus viewing quote requests and contact inquiries."
+
+backend:
+  - task: "Admin JWT auth (login + /admin/me)"
+    implemented: true
+    working: true
+    file: "server.py, auth.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "OAuth2 password flow at POST /api/admin/login (form-encoded). Seeded admin user from env ADMIN_USERNAME/ADMIN_PASSWORD (admin/admin123). pbkdf2_sha256 hashing. /api/admin/me validates token."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (4/4 tests): Admin login with correct credentials returns access_token and token_type=bearer. Wrong password returns 401. GET /api/admin/me with Bearer token returns username. Without token returns 401. JWT authentication fully functional."
+
+  - task: "Categories endpoint with product counts"
+    implemented: true
+    working: true
+    file: "server.py, seed_data.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/categories returns 4 categories with product_count."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED: GET /api/categories returns all 4 categories (food-ingredient: 3, kitchen-supply: 3, construction: 3, trading-wholesale: 2) with accurate product_count for each."
+
+  - task: "Public products listing + filters + detail"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/products supports category, search, featured query params. GET /api/products/{slug or id} returns single product. 11 seed products preloaded."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (7/7 tests): Products list returns 11 seeded products. Category filter (construction) returns only construction products. Search filter (rice) works correctly. Featured filter returns 5 featured products. Product detail by slug and by ID both work. 404 returned for nonexistent products. All filters and queries functional."
+
+  - task: "Quote requests + Contact inquiries (public create)"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST /api/quotes and POST /api/contact are public. Store in DB."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (2/2 tests): POST /api/quotes creates quote request with all fields (name, email, company, phone, product_id, product_title, quantity, message) and returns ID. POST /api/contact creates contact inquiry with all fields and returns ID. Both stored in DB successfully."
+
+  - task: "Admin product CRUD (protected)"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "POST/PUT/DELETE /api/admin/products and GET /api/admin/products require Bearer token. Category validated against 4 slugs. Auto slug generation."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (6/6 tests): GET /api/admin/products returns product list (requires auth, 401 without token). POST creates product with auto-generated slug and UUID. Invalid category returns 400. PUT updates product successfully with all changes reflected. DELETE removes product (verified with 404 on subsequent fetch). Full CRUD lifecycle working."
+
+  - task: "Admin quotes/contacts/stats (protected)"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/admin/quotes, PATCH status, DELETE; GET /api/admin/contacts, DELETE; GET /api/admin/stats. All require auth."
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (3/3 tests): GET /api/admin/quotes returns quotes list including created quote. PATCH /api/admin/quotes/{id}?status=contacted updates status successfully. GET /api/admin/contacts returns contacts list including created contact. GET /api/admin/stats returns all required fields (products, quotes, new_quotes, contacts, by_category with all 4 categories). All protected endpoints require auth."
+
+frontend:
+  - task: "Public site (Home, About, Products, ProductDetail, Contact)"
+    implemented: true
+    working: "NA"
+    file: "src/pages/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Built but not yet tested via automation. Awaiting user permission for frontend testing."
+
+  - task: "Admin CMS (login, dashboard, product CRUD, quotes, contacts)"
+    implemented: true
+    working: "NA"
+    file: "src/pages/admin/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "Built but not yet tested via automation. Awaiting user permission for frontend testing."
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus: []
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    -agent: "main"
+    -message: "Backend complete for Apex Trading & Supply. Please test all API endpoints. Admin credentials: admin/admin123. Auth uses OAuth2 form-encoded login at /api/admin/login returning bearer token. Verify protected admin endpoints reject unauthenticated requests (401) and accept valid tokens. Test full product CRUD lifecycle, category validation, search/filter on public products, and public quote/contact creation. 11 products and 4 categories are seeded on startup."
+    -agent: "testing"
+    -message: "✅ BACKEND TESTING COMPLETE - ALL TESTS PASSED (25/25). Comprehensive testing completed for all backend APIs. PUBLIC ENDPOINTS: Health check, categories with product counts, products list/filters/search/featured, product detail by slug/id, 404 handling, quote creation, contact creation - all working. AUTHENTICATION: Admin login (OAuth2 form-encoded), token generation, /admin/me endpoint, 401 for invalid credentials/missing token - all working. PROTECTED ADMIN ENDPOINTS: Product CRUD (create/read/update/delete with auth), category validation (400 for invalid), quotes management, contacts management, admin stats - all working. No issues found. Backend is production-ready."
