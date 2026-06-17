@@ -1,22 +1,27 @@
 import React from "react";
-import { Snowflake } from "lucide-react";
 
-// Original custom logo for True Manufacturing (snowflake badge + wordmark)
+// Original script-style wordmark for True Manufacturing.
+// Inspired by the flowing italic look of a handwritten brand mark,
+// designed from scratch (not a copy of any trademarked logo asset).
 const TrueLogo = ({ variant = "dark", className = "" }) => {
-  const titleColor = variant === "light" ? "text-white" : "text-[#0d2b3e]";
+  const wordColor = variant === "light" ? "text-white" : "text-[#1f2d36]";
+  const regColor = variant === "light" ? "text-white/70" : "text-[#1f2d36]/70";
   const subColor = variant === "light" ? "text-white/60" : "text-[#5b7488]";
+
   return (
-    <div className={`flex items-center gap-2.5 ${className}`}>
-      <div className="relative w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden shadow-sm shrink-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#2391bb] to-[#0e5e7d]" />
-        <Snowflake size={22} strokeWidth={2.5} className="relative text-white" />
-      </div>
-      <div className="leading-none">
-        <span className={`block font-extrabold text-xl tracking-tight ${titleColor}`}>TRUE</span>
-        <span className={`block text-[8.5px] font-semibold tracking-[0.26em] mt-0.5 ${subColor}`}>
-          MANUFACTURING
+    <div className={`flex flex-col leading-none ${className}`}>
+      <div className="flex items-start">
+        <span
+          style={{ fontFamily: "'Kaushan Script', cursive" }}
+          className={`text-[2.6rem] leading-[0.8] -rotate-[4deg] origin-bottom-left select-none ${wordColor}`}
+        >
+          true
         </span>
+        <span className={`text-[11px] font-semibold mt-1 ml-0.5 ${regColor}`}>&reg;</span>
       </div>
+      <span className={`text-[8.5px] font-semibold tracking-[0.34em] mt-1 ml-0.5 ${subColor}`}>
+        MANUFACTURING
+      </span>
     </div>
   );
 };
