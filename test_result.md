@@ -102,40 +102,10 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Build a B2B trading & supply company website (Apex Trading & Supply) inspired by truemfg.com. Public site with Home, About, Products (4 categories: food-ingredient, kitchen-supply, construction, trading-wholesale), Product Detail with Request-a-Quote form, and Contact form. Secure JWT admin CMS with full product CRUD, image upload, categories, stock status, specs, plus viewing quote requests and contact inquiries."
+user_problem_statement: "Build True Manufacturing Store backend API with shop endpoints for categories, products, and orders with pricing calculations."
 
 backend:
-  - task: "Admin JWT auth (login + /admin/me)"
-    implemented: true
-    working: true
-    file: "server.py, auth.py"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        -working: "NA"
-        -agent: "main"
-        -comment: "OAuth2 password flow at POST /api/admin/login (form-encoded). Seeded admin user from env ADMIN_USERNAME/ADMIN_PASSWORD (admin/admin123). pbkdf2_sha256 hashing. /api/admin/me validates token."
-        -working: true
-        -agent: "testing"
-        -comment: "✅ PASSED (4/4 tests): Admin login with correct credentials returns access_token and token_type=bearer. Wrong password returns 401. GET /api/admin/me with Bearer token returns username. Without token returns 401. JWT authentication fully functional."
-
-  - task: "Categories endpoint with product counts"
-    implemented: true
-    working: true
-    file: "server.py, seed_data.py"
-    stuck_count: 0
-    priority: "medium"
-    needs_retesting: false
-    status_history:
-        -working: "NA"
-        -agent: "main"
-        -comment: "GET /api/categories returns 4 categories with product_count."
-        -working: true
-        -agent: "testing"
-        -comment: "✅ PASSED: GET /api/categories returns all 4 categories (food-ingredient: 3, kitchen-supply: 3, construction: 3, trading-wholesale: 2) with accurate product_count for each."
-
-  - task: "Public products listing + filters + detail"
+  - task: "Health check endpoint"
     implemented: true
     working: true
     file: "server.py"
@@ -145,12 +115,27 @@ backend:
     status_history:
         -working: "NA"
         -agent: "main"
-        -comment: "GET /api/products supports category, search, featured query params. GET /api/products/{slug or id} returns single product. 11 seed products preloaded."
+        -comment: "GET /api/ returns health message"
         -working: true
         -agent: "testing"
-        -comment: "✅ PASSED (7/7 tests): Products list returns 11 seeded products. Category filter (construction) returns only construction products. Search filter (rice) works correctly. Featured filter returns 5 featured products. Product detail by slug and by ID both work. 404 returned for nonexistent products. All filters and queries functional."
+        -comment: "✅ PASSED: Health endpoint returns 'True Manufacturing Store API' message"
 
-  - task: "Quote requests + Contact inquiries (public create)"
+  - task: "Shop categories endpoint with product counts"
+    implemented: true
+    working: true
+    file: "server.py, seed_shop.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/shop/categories returns 5 categories (cutlery, cookware, prep, commercial, utensils) with product_count for each"
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED: Returns all 5 categories with accurate product counts - Cutlery: 4, Cookware: 5, Prep: 4, Commercial: 4, Utensils: 3. Total 20 products across all categories."
+
+  - task: "Shop products listing with filters"
     implemented: true
     working: true
     file: "server.py"
@@ -160,12 +145,12 @@ backend:
     status_history:
         -working: "NA"
         -agent: "main"
-        -comment: "POST /api/quotes and POST /api/contact are public. Store in DB."
+        -comment: "GET /api/shop/products returns 20 products. Supports category, search, and featured query params for filtering"
         -working: true
         -agent: "testing"
-        -comment: "✅ PASSED (2/2 tests): POST /api/quotes creates quote request with all fields (name, email, company, phone, product_id, product_title, quantity, message) and returns ID. POST /api/contact creates contact inquiry with all fields and returns ID. Both stored in DB successfully."
+        -comment: "✅ PASSED (4/4 tests): Products list returns all 20 products. Category filter (cutlery) returns 4 products correctly. Search filter (knife) returns 4 matching products. Featured filter returns 5 featured products. All filters working correctly."
 
-  - task: "Admin product CRUD (protected)"
+  - task: "Shop product detail by slug"
     implemented: true
     working: true
     file: "server.py"
@@ -175,59 +160,56 @@ backend:
     status_history:
         -working: "NA"
         -agent: "main"
-        -comment: "POST/PUT/DELETE /api/admin/products and GET /api/admin/products require Bearer token. Category validated against 4 slugs. Auto slug generation."
+        -comment: "GET /api/shop/products/{slug} returns single product with name, price, features array, image. Returns 404 for invalid slug"
         -working: true
         -agent: "testing"
-        -comment: "✅ PASSED (6/6 tests): GET /api/admin/products returns product list (requires auth, 401 without token). POST creates product with auto-generated slug and UUID. Invalid category returns 400. PUT updates product successfully with all changes reflected. DELETE removes product (verified with 404 on subsequent fetch). Full CRUD lifecycle working."
+        -comment: "✅ PASSED (2/2 tests): Product detail by slug returns complete product data including name, price, features array (4 features), and image. 404 correctly returned for invalid/non-existent slugs."
 
-  - task: "Admin quotes/contacts/stats (protected)"
+  - task: "Shop order creation with pricing calculations"
     implemented: true
     working: true
     file: "server.py"
     stuck_count: 0
-    priority: "medium"
+    priority: "high"
     needs_retesting: false
     status_history:
         -working: "NA"
         -agent: "main"
-        -comment: "GET /api/admin/quotes, PATCH status, DELETE; GET /api/admin/contacts, DELETE; GET /api/admin/stats. All require auth."
+        -comment: "POST /api/shop/orders creates order with items, customer, shipping info. Calculates subtotal from server-side prices, applies shipping ($25 if subtotal < $500, else free), tax (8% of subtotal), and total. Returns order_number starting with 'TM-'. Validates empty items (400) and non-existent products (400)"
         -working: true
         -agent: "testing"
-        -comment: "✅ PASSED (3/3 tests): GET /api/admin/quotes returns quotes list including created quote. PATCH /api/admin/quotes/{id}?status=contacted updates status successfully. GET /api/admin/contacts returns contacts list including created contact. GET /api/admin/stats returns all required fields (products, quotes, new_quotes, contacts, by_category with all 4 categories). All protected endpoints require auth."
+        -comment: "✅ PASSED (5/5 tests): Order creation working correctly. Pricing calculations accurate - subtotal computed from server prices, shipping correctly applied ($0 for orders >= $500, $25 otherwise), tax calculated at 8% of subtotal, total = subtotal + shipping + tax. Order number generated with 'TM-' prefix. Validation working - 400 returned for empty items array and non-existent product slugs."
+
+  - task: "Shop order retrieval by order number"
+    implemented: true
+    working: true
+    file: "server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        -working: "NA"
+        -agent: "main"
+        -comment: "GET /api/shop/orders/{order_number} returns order details. Returns 404 for invalid order number"
+        -working: true
+        -agent: "testing"
+        -comment: "✅ PASSED (2/2 tests): Order retrieval by order number working correctly. Returns complete order data including order_number, items, customer, shipping, pricing details. 404 correctly returned for invalid/non-existent order numbers."
 
 frontend:
-  - task: "Public site (Home, About, Products, ProductDetail, Contact)"
-    implemented: true
-    working: true
-    file: "src/pages/*"
+  - task: "Frontend not tested"
+    implemented: false
+    working: "NA"
+    file: "N/A"
     stuck_count: 0
-    priority: "high"
+    priority: "low"
     needs_retesting: false
     status_history:
         -working: "NA"
-        -agent: "main"
-        -comment: "Built but not yet tested via automation. Awaiting user permission for frontend testing."
-        -working: true
         -agent: "testing"
-        -comment: "✅ PASSED (11/12 tests): Home page renders correctly with hero, search bar, trust bar, 4 category cards, featured products, and stats section. No literal \\u escape sequences found. Header navigation works (About Us, Products dropdown with all categories, Contact). Search functionality works (navigates to /products?search=rice). Products page displays 11 products, category filter works (Construction shows 3 products), search box works. Product detail page loads with technical specifications table. Contact page has all 4 contact cards, map iframe, and form submission works ('Message Sent!' confirmation). Minor: Product detail quote form could not be fully tested due to form structure complexity, but backend API for quotes is confirmed working from previous tests."
-
-  - task: "Admin CMS (login, dashboard, product CRUD, quotes, contacts)"
-    implemented: true
-    working: true
-    file: "src/pages/admin/*"
-    stuck_count: 0
-    priority: "high"
-    needs_retesting: false
-    status_history:
-        -working: "NA"
-        -agent: "main"
-        -comment: "Built but not yet tested via automation. Awaiting user permission for frontend testing."
-        -working: true
-        -agent: "testing"
-        -comment: "✅ PASSED (8/8 tests): Admin login page loads and authentication works (admin/admin123 redirects to /admin/dashboard). Dashboard displays all 4 stat cards (Total Products: 11, Quote Requests: 1, New Quotes: 0, Inquiries: 2), Products by Category breakdown with all 4 categories, and Recent Quote Requests section showing submitted quotes. Products management page loads with product table. Add Product form works - successfully created 'Test Product QA' with Kitchen Supply category, SKU, description, image URL, and specifications. Edit Product works - updated title to 'Test Product QA - EDITED'. Delete Product works - product removed from list after confirmation. Quote Requests page shows all quotes including test submission, status dropdown works (changed to 'Contacted'). Inquiries page shows contact form submissions. Sign out works and redirects to login page. Full CRUD lifecycle verified."
+        -comment: "Frontend testing not performed as per system instructions. Testing agent only tests backend APIs."
 
 metadata:
-  created_by: "main_agent"
+  created_by: "testing_agent"
   version: "1.0"
   test_sequence: 1
   run_ui: false
@@ -239,11 +221,5 @@ test_plan:
   test_priority: "high_first"
 
 agent_communication:
-    -agent: "main"
-    -message: "Backend complete for Apex Trading & Supply. Please test all API endpoints. Admin credentials: admin/admin123."
     -agent: "testing"
-    -message: "All 25 backend tests passed. Auth, CRUD, filters, validations, quotes/contacts, and stats all working correctly. No issues found."
-    -agent: "testing"
-    -message: "✅ BACKEND TESTING COMPLETE - ALL TESTS PASSED (25/25). Comprehensive testing completed for all backend APIs. PUBLIC ENDPOINTS: Health check, categories with product counts, products list/filters/search/featured, product detail by slug/id, 404 handling, quote creation, contact creation - all working. AUTHENTICATION: Admin login (OAuth2 form-encoded), token generation, /admin/me endpoint, 401 for invalid credentials/missing token - all working. PROTECTED ADMIN ENDPOINTS: Product CRUD (create/read/update/delete with auth), category validation (400 for invalid), quotes management, contacts management, admin stats - all working. No issues found. Backend is production-ready."
-    -agent: "testing"
-    -message: "✅ FRONTEND TESTING COMPLETE - ALL MAJOR FLOWS WORKING (19/20 tests passed). PUBLIC SITE: Home page renders correctly with all sections (hero, search, trust bar, 4 category cards, featured products, stats). Navigation works (About, Products dropdown, Contact). Search functionality works. Products page with 11 products, category filtering, and search all functional. Product detail page loads with specs table. Contact page with all 4 cards, map, and working form submission. ADMIN CMS: Login works (admin/admin123). Dashboard shows all stats, category breakdown, and recent quotes. Products management fully functional - Add/Edit/Delete all working. Quote Requests page shows submissions and status updates work. Inquiries page shows contact submissions. Sign out works. Only minor issue: Product detail quote form could not be fully automated due to form complexity, but backend API is confirmed working. No console errors or network failures detected. Application is production-ready."
+    -message: "✅ ALL BACKEND TESTS PASSED (14/14). True Manufacturing Store API fully functional. Health check working. Categories endpoint returns 5 categories with accurate product counts (total 20 products). Products listing with all filters (category, search, featured) working correctly. Product detail by slug returns complete data with 404 for invalid slugs. Order creation with accurate pricing calculations (subtotal, shipping based on $500 threshold, 8% tax, correct total). Order numbers generated with TM- prefix. Order retrieval by order number working with 404 for invalid numbers. All validation working (400 for empty items and non-existent products). No issues found. Backend is production-ready."

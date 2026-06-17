@@ -1,18 +1,36 @@
 import React, { useState, useEffect } from "react";
-import { Search, ChevronDown, Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Search, ChevronDown, Menu, X, ShoppingCart } from "lucide-react";
 import { topNavLinks, mainNav } from "../../data/trueData";
+import { useCart } from "../../context/CartContext";
 import TrueLogo from "./TrueLogo";
 
 const Header = () => {
   const [openMenu, setOpenMenu] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { count } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const CartButton = () => (
+    <Link
+      to="/cart"
+      className="relative flex items-center justify-center w-10 h-10 rounded-md text-[#0d2b3e] hover:bg-slate-100 transition-colors"
+      aria-label="Cart"
+    >
+      <ShoppingCart size={21} />
+      {count > 0 && (
+        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#1b7ba0] text-white text-[11px] font-bold flex items-center justify-center">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
 
   return (
     <header className="sticky top-0 z-50 w-full">
@@ -51,10 +69,10 @@ const Header = () => {
 
       {/* Main nav */}
       <div className={`bg-white transition-shadow ${scrolled ? "shadow-md" : "shadow-sm"}`}>
-        <div className="max-w-[1480px] mx-auto px-5 h-[70px] flex items-center justify-between">
-          <a href="#home" className="flex items-center">
+        <div className="max-w-[1480px] mx-auto px-5 h-[70px] flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center">
             <TrueLogo />
-          </a>
+          </Link>
 
           <nav className="hidden lg:flex items-center gap-7" onMouseLeave={() => setOpenMenu(null)}>
             {mainNav.map((item) => (
@@ -68,11 +86,21 @@ const Header = () => {
                 </button>
               </div>
             ))}
+            <Link
+              to="/shop"
+              className="text-[#1b7ba0] font-bold text-[13.5px] tracking-wide hover:text-[#146283] transition-colors"
+              onMouseEnter={() => setOpenMenu(null)}
+            >
+              SHOP
+            </Link>
           </nav>
 
-          <button className="lg:hidden text-[#0d2b3e]" onClick={() => setMobileOpen(!mobileOpen)}>
-            {mobileOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
+          <div className="flex items-center gap-1">
+            <CartButton />
+            <button className="lg:hidden text-[#0d2b3e] ml-1" onClick={() => setMobileOpen(!mobileOpen)}>
+              {mobileOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
         </div>
 
         {/* Mega menu */}
@@ -94,12 +122,12 @@ const Header = () => {
                       <ul className="space-y-2">
                         {col.items.map((it) => (
                           <li key={it}>
-                            <a
-                              href="#"
+                            <Link
+                              to="/shop"
                               className="text-[#48535d] text-[14px] hover:text-[#1b7ba0] hover:translate-x-1 inline-block transition-all"
                             >
                               {it}
-                            </a>
+                            </Link>
                           </li>
                         ))}
                       </ul>
@@ -115,6 +143,9 @@ const Header = () => {
       {mobileOpen && (
         <div className="lg:hidden bg-white border-t border-slate-100 max-h-[80vh] overflow-y-auto">
           <div className="px-5 py-4 space-y-1">
+            <Link to="/shop" onClick={() => setMobileOpen(false)} className="block font-bold text-[#1b7ba0] py-2.5 border-b border-slate-100">
+              SHOP THE COLLECTION
+            </Link>
             {mainNav.map((item) => (
               <details key={item.label} className="border-b border-slate-100 py-2">
                 <summary className="font-semibold text-[#0d2b3e] cursor-pointer list-none flex justify-between items-center">
@@ -122,9 +153,9 @@ const Header = () => {
                 </summary>
                 <div className="pl-3 py-2 space-y-2">
                   {item.columns.flatMap((c) => c.items).map((it) => (
-                    <a key={it} href="#" className="block text-[#48535d] text-sm py-1">
+                    <Link key={it} to="/shop" onClick={() => setMobileOpen(false)} className="block text-[#48535d] text-sm py-1">
                       {it}
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </details>
