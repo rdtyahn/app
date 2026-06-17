@@ -67,7 +67,7 @@ const Header = () => {
       <div className={`bg-white transition-shadow ${scrolled ? "shadow-md" : "shadow-sm"}`}>
         <div className="max-w-[1500px] mx-auto px-4 h-[68px] flex items-center justify-between">
           <a href="#home" className="flex items-center">
-            <TrueLogo />
+           		<img src="https://www.truemfg.com/wp-content/themes/truemfg/assets/images/logo-true-mfg.png" class="logo" alt="True Manufacturing"  />
           </a>
 
           <nav className="hidden lg:flex items-center gap-7" onMouseLeave={() => setOpenMenu(null)}>

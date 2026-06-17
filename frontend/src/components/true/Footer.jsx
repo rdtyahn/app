@@ -20,7 +20,7 @@ const Footer = () => (
     <div className="max-w-[1480px] mx-auto px-5 py-16">
       <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-10">
         <div className="lg:col-span-1">
-          <TrueLogo variant="light" />
+          
           <p className="text-white/60 text-sm mt-5 leading-relaxed">
             The most trusted name in commercial refrigeration. Best-in-class refrigerators and
             freezers, made in the U.S.A. and distributed worldwide.
