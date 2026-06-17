@@ -13,6 +13,7 @@ export const topNavLinks = [
 export const mainNav = [
   {
     label: "PRODUCTS",
+    path: "/products",
     columns: [
       { title: "Reach-In", items: ["Refrigerators", "Freezers", "Dual Temp", "Glass Door"] },
       { title: "Undercounter", items: ["Worktops", "Sandwich / Salad Prep", "Pizza Prep", "Chef Bases"] },
@@ -22,6 +23,7 @@ export const mainNav = [
   },
   {
     label: "ABOUT",
+    path: "/about",
     columns: [
       { title: "Company", items: ["Our Story", "Sustainability", "Newsroom", "Innovation"] },
       { title: "Quality", items: ["Made in USA", "Certifications", "Energy Star", "Awards"] },
@@ -29,6 +31,7 @@ export const mainNav = [
   },
   {
     label: "CONCEPT SOLUTIONS",
+    path: "/concept-solutions",
     columns: [
       { title: "Foodservice", items: ["Restaurants", "Pizzeria", "Bakery", "Fast Casual"] },
       { title: "Retail", items: ["Convenience", "Grocery", "Stadiums & Venues", "Bar"] },
@@ -36,12 +39,14 @@ export const mainNav = [
   },
   {
     label: "SPOTLIGHT",
+    path: "/spotlight",
     columns: [
       { title: "Featured", items: ["Retail Merchandisers", "Custom Finishes", "True Ice", "PRO Series"] },
     ],
   },
   {
     label: "SUPPORT",
+    path: "/support",
     columns: [
       { title: "Help", items: ["Warranty", "Manuals", "Spec Sheets", "Contact Support"] },
       { title: "Service", items: ["Find a Servicer", "Register Product", "FAQs", "Parts Store"] },
@@ -49,6 +54,7 @@ export const mainNav = [
   },
   {
     label: "RESOURCE CENTER",
+    path: "/resource-center",
     columns: [
       { title: "Resources", items: ["Brochures", "CAD Drawings", "Energy Guides", "Videos"] },
     ],

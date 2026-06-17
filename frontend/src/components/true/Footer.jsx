@@ -1,7 +1,19 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { Facebook, Instagram, Linkedin, Youtube, Twitter, MapPin } from "lucide-react";
 import { footerColumns } from "../../data/trueData";
 import TrueLogo from "./TrueLogo";
+
+const LINK_ROUTES = {
+  "About Us": "/about", "Careers": "/contact", "Newsroom": "/about", "Sustainability": "/about",
+  "Contact Us": "/contact", "Warranty": "/support", "Manuals": "/resource-center",
+  "Spec Sheets": "/resource-center", "Service Locator": "/support", "Parts Store": "/support",
+  "Restaurants": "/concept-solutions", "Pizzeria": "/concept-solutions", "Bakery": "/concept-solutions",
+  "Bar": "/concept-solutions", "Stadiums & Venues": "/concept-solutions",
+  "Refrigerators": "/products", "Freezers": "/products", "Merchandisers": "/products",
+  "Undercounter": "/products", "Bar Equipment": "/products",
+};
+const footerHref = (label) => LINK_ROUTES[label] || "/shop";
 
 const Footer = () => (
   <footer className="bg-[#0d2b3e] text-white">
@@ -36,9 +48,9 @@ const Footer = () => (
             <ul className="space-y-2.5">
               {col.links.map((link) => (
                 <li key={link}>
-                  <a href="#" className="text-white/60 text-sm hover:text-[#7fc4dd] transition-colors">
+                  <Link to={footerHref(link)} className="text-white/60 text-sm hover:text-[#7fc4dd] transition-colors">
                     {link}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

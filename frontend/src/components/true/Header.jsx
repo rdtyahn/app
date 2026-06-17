@@ -17,6 +17,8 @@ const Header = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const activeMenu = mainNav.find((m) => m.label === openMenu);
+
   const CartButton = () => (
     <Link
       to="/cart"
@@ -54,15 +56,15 @@ const Header = () => {
                 {l.label}
               </a>
             ))}
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               className="border border-white/50 px-3 py-1 rounded-sm hover:bg-white hover:text-[#0d2b3e] transition-colors"
             >
               CONTACT US
-            </a>
-            <button className="flex items-center gap-1 hover:text-[#7fc4dd] transition-colors">
+            </Link>
+            <Link to="/shop" className="flex items-center gap-1 hover:text-[#7fc4dd] transition-colors">
               <Search size={14} /> <span className="tracking-wide">SITE SEARCH</span>
-            </button>
+            </Link>
           </nav>
         </div>
       </div>
@@ -77,13 +79,16 @@ const Header = () => {
           <nav className="hidden lg:flex items-center gap-7" onMouseLeave={() => setOpenMenu(null)}>
             {mainNav.map((item) => (
               <div key={item.label} onMouseEnter={() => setOpenMenu(item.label)}>
-                <button className="flex items-center gap-1 text-[#0d2b3e] font-semibold text-[13.5px] tracking-wide py-6 hover:text-[#1b7ba0] transition-colors">
+                <Link
+                  to={item.path}
+                  className="flex items-center gap-1 text-[#0d2b3e] font-semibold text-[13.5px] tracking-wide py-6 hover:text-[#1b7ba0] transition-colors"
+                >
                   {item.label}
                   <ChevronDown
                     size={14}
                     className={`transition-transform ${openMenu === item.label ? "rotate-180" : ""}`}
                   />
-                </button>
+                </Link>
               </div>
             ))}
             <Link
@@ -104,35 +109,39 @@ const Header = () => {
         </div>
 
         {/* Mega menu */}
-        {openMenu && (
+        {activeMenu && (
           <div
             className="hidden lg:block absolute left-0 right-0 bg-white border-t border-slate-100 shadow-xl"
-            onMouseEnter={() => setOpenMenu(openMenu)}
+            onMouseEnter={() => setOpenMenu(activeMenu.label)}
             onMouseLeave={() => setOpenMenu(null)}
           >
             <div className="max-w-[1480px] mx-auto px-5 py-8">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-[#0d2b3e] font-extrabold text-lg">{activeMenu.label}</h3>
+                <Link to={activeMenu.path} className="text-[#1b7ba0] font-semibold text-sm hover:text-[#146283]">
+                  View all &rarr;
+                </Link>
+              </div>
               <div className="grid grid-cols-4 gap-8">
-                {mainNav
-                  .find((m) => m.label === openMenu)
-                  ?.columns.map((col) => (
-                    <div key={col.title}>
-                      <h4 className="text-[#1b7ba0] font-bold text-[13px] uppercase tracking-wider mb-3">
-                        {col.title}
-                      </h4>
-                      <ul className="space-y-2">
-                        {col.items.map((it) => (
-                          <li key={it}>
-                            <Link
-                              to="/shop"
-                              className="text-[#48535d] text-[14px] hover:text-[#1b7ba0] hover:translate-x-1 inline-block transition-all"
-                            >
-                              {it}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
+                {activeMenu.columns.map((col) => (
+                  <div key={col.title}>
+                    <h4 className="text-[#1b7ba0] font-bold text-[13px] uppercase tracking-wider mb-3">
+                      {col.title}
+                    </h4>
+                    <ul className="space-y-2">
+                      {col.items.map((it) => (
+                        <li key={it}>
+                          <Link
+                            to={activeMenu.path}
+                            className="text-[#48535d] text-[14px] hover:text-[#1b7ba0] hover:translate-x-1 inline-block transition-all"
+                          >
+                            {it}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -152,8 +161,11 @@ const Header = () => {
                   {item.label} <ChevronDown size={16} />
                 </summary>
                 <div className="pl-3 py-2 space-y-2">
+                  <Link to={item.path} onClick={() => setMobileOpen(false)} className="block text-[#1b7ba0] text-sm font-semibold py-1">
+                    View {item.label}
+                  </Link>
                   {item.columns.flatMap((c) => c.items).map((it) => (
-                    <Link key={it} to="/shop" onClick={() => setMobileOpen(false)} className="block text-[#48535d] text-sm py-1">
+                    <Link key={it} to={item.path} onClick={() => setMobileOpen(false)} className="block text-[#48535d] text-sm py-1">
                       {it}
                     </Link>
                   ))}
@@ -161,6 +173,7 @@ const Header = () => {
               </details>
             ))}
             <div className="pt-3 grid grid-cols-2 gap-2">
+              <Link to="/contact" onClick={() => setMobileOpen(false)} className="text-[13px] text-[#0d2b3e] font-medium py-1">CONTACT US</Link>
               {topNavLinks.map((l) => (
                 <a key={l.label} href={l.href} className="text-[13px] text-[#0d2b3e] font-medium py-1">
                   {l.label}
